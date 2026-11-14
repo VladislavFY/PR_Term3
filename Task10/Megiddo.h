@@ -13,6 +13,11 @@
 #include <sstream>
 #include <string>
 
+
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <stdexcept>
 // Number of points at which the solver switches to direct enumeration.
 // Can also be changed at compile time: -DBRUTE_FORCE_LIMIT=20
 #ifndef BRUTE_FORCE_LIMIT
