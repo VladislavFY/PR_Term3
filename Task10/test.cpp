@@ -1,15 +1,5 @@
 #include "Megiddo.h"
 
-#include <algorithm>
-#include <cmath>
-#include <iostream>
-#include <iomanip>
-#include <random>
-#include <vector>
-#include <fstream>
-#include <sstream>
-#include <string>
-
 using Real = long double;
 
 Real dist2(Point p, Point q)
