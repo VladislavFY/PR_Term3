@@ -1,10 +1,5 @@
 #include "Megiddo.h"
 
-#include <algorithm>
-#include <cmath>
-#include <limits>
-#include <stdexcept>
-
 namespace
 {
     typedef long double Real;
