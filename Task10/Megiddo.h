@@ -1,10 +1,7 @@
 #ifndef MEGIDDO_H
 #define MEGIDDO_H
 
-#include <vector>
-
 #include <algorithm>
-#include <cmath>
 #include <iostream>
 #include <iomanip>
 #include <random>
@@ -12,12 +9,11 @@
 #include <fstream>
 #include <sstream>
 #include <string>
-
-
 #include <algorithm>
 #include <cmath>
 #include <limits>
 #include <stdexcept>
+
 // Number of points at which the solver switches to direct enumeration.
 // Can also be changed at compile time: -DBRUTE_FORCE_LIMIT=20
 #ifndef BRUTE_FORCE_LIMIT

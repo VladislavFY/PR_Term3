@@ -121,7 +121,8 @@ namespace
     }
 
     // Deterministic selection: BFPRT / median of medians.
-    Real selectKth(std::vector<Real> &values, int first, int last, int k)
+    template<class T>
+    T selectKth(std::vector<T> &values, int first, int last, int k)
     {
         while (true)
         {
@@ -130,7 +131,7 @@ namespace
             {
                 for (int i = first + 1; i <= last; i++)
                 {
-                    Real value = values[i];
+                    T value = values[i];
                     int j = i;
                     while (j > first && values[j - 1] > value)
                     {
@@ -148,7 +149,7 @@ namespace
                 int end = std::min(start + 4, last);
                 for (int i = start + 1; i <= end; i++)
                 {
-                    Real value = values[i];
+                    T value = values[i];
                     int j = i;
                     while (j > start && values[j - 1] > value)
                     {
@@ -162,7 +163,7 @@ namespace
                 groups++;
             }
 
-            Real pivot = selectKth(values, first, first + groups - 1,
+            T pivot = selectKth(values, first, first + groups - 1,
                                    first + groups / 2);
             int low = first;
             int i = first;
@@ -192,8 +193,9 @@ namespace
                 return pivot;
         }
     }
-
-    Real median(std::vector<Real> values)
+    
+    template<class T>
+    T median(std::vector<T> values)
     {
         if (values.empty())
             throw std::runtime_error("Cannot take median of empty array");
