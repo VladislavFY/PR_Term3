@@ -101,7 +101,7 @@ int FileSystem::DiskState::write_bytes(FileData &file, int offset,
 {
     if (offset < 0 || length < 0) return -1;
     if (length == 0) return 0;
-    if (data == nullptr || offset > INT_MAX - length) return -1;
+    if (data == nullptr || offset > 1000000000 - length) return -1;
 
     int end = offset + length;
     int new_size = file.size;
@@ -380,11 +380,51 @@ bool FileSystem::check_links(const char *name) const
     return open(name).check_links();
 }
 
-void FileSystem::list() const
+void FileSystem::list() const //changed list to work with Iterator
 {
     std::cout << "Files:" << std::endl;
-    for (int i = 0; i < MAX_FILES; i++)
-        if (m_files[i].file != nullptr)
-            std::cout << m_files[i].name << " ("
-                      << m_files[i].file->size << " bytes)" << std::endl;
+    
+    for (Iterator it = begin(); it != end(); ++it){
+        std::cout << *it << " (" << it.size() <<" bytes"<< std::endl;
+    }
 }
+
+//Iterator things:
+FileSystem::Iterator::Iterator(const FileSystem *disk, int index){
+    m_disk = disk;
+    m_index = index;
+    skip_empty();
+}
+
+void FileSystem::Iterator::skip_empty(){
+    while(m_index < MAX_FILES && m_disk->m_files[m_index].file == nullptr) m_index++;
+}
+
+const char* FileSystem::Iterator::operator*() const{
+    return m_disk->m_files[m_index].name;
+}
+
+FileSystem::Iterator& FileSystem::Iterator::operator++(){
+    m_index++;
+    skip_empty();
+    
+    return *this;
+}
+
+bool FileSystem::Iterator::operator!=(const Iterator &b) const{
+    return m_disk != b.m_disk || m_index != b.m_index;
+}
+
+FileSystem::Iterator FileSystem::begin() const{
+    return Iterator(this, 0);
+}
+
+FileSystem::Iterator FileSystem::end() const{
+    return Iterator(this, MAX_FILES);
+}
+
+int FileSystem::Iterator::size() const{
+    return m_disk->m_files[m_index].file->size;
+}
+
+

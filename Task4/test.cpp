@@ -13,11 +13,26 @@ void check(bool correct, const char *message)
     else
         std::cout << "FAILED: " << message << std::endl;
 }
-
-int main()
-{
+void Iterator_show(){
+    std::cout<< "Showing that Iterator works:\n";
     StringContainer a(12);
-
+    
+    a.add("Hello");
+    a.add("World");
+    a.add("Mathematics");
+    a.add("Programming");
+    
+    for(StringContainer::Iterator it = a.begin(); it != a.end(); ++it){
+        std::cout << *it << std::endl;
+    }
+}
+int main()
+{   
+    Iterator_show();
+    
+    StringContainer a(12);
+    
+    check(!(a.begin() != a.end()), "empty container");
     check(a.count() == 0, "empty container");
     check(a.add(nullptr) == nullptr, "null string");
     check(a.count() == 0, "count after null string");
@@ -44,7 +59,7 @@ int main()
 
     std::cout << "Enter number of random tests: ";
     int n;
-    if (!(std::cin >> n) || n < 0 || n > 100000)
+    if (!(std::cin >> n) || n < 0 || n > 1000000)
     {
         std::cout << "Incorrect number of tests" << std::endl;
         return 1;
@@ -74,7 +89,20 @@ int main()
     }
 
     check(b.count() == n, "random strings count");
+    
+    int k = 0;
+    
+    for(StringContainer::Iterator it = b.begin(); it != b.end(); ++it){
+        check(k < n && std::strcmp(*it, values[k]) == 0, "iterator string");
+        k++;
+    }
+    
+    check(k==n, "iterator count");
+    
     b.clear();
+    
+    check(!(b.begin() != b.end()), "iterator after clear");
+    
     check(b.count() == 0, "clear after random tests");
 
     delete []addresses;

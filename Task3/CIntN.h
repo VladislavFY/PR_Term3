@@ -23,12 +23,12 @@ public:
     CIntN(int n, const char *str);
     CIntN(const CIntN &b); // copy constructor
     // Move constructor works as O(1) instead of copy constructor O(N).
-    CIntN(CIntN &&b) noexcept; // move constructor
-    ~CIntN() = default;
+    CIntN(CIntN &&b); // move constructor
+    ~CIntN();
 
     // Assignments:
     CIntN& operator=(const CIntN &b); // copy assignment
-    CIntN& operator=(CIntN &&b) noexcept; // move assignment
+    CIntN& operator=(CIntN &&b); // move assignment
 
     // Operators:
     CIntN operator+(const CIntN &b) const;

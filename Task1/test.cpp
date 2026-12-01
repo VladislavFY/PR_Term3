@@ -208,29 +208,32 @@ void manual_test()
 
 int main()
 {
-    char option[32];
+//     char option[32];
+// 
+//     while (true)
+//     {
+//         std::cout << "\nChoose a test option:\n";
+//         std::cout << "0 - Exit\n";
+//         std::cout << "1 - Automatic test\n";
+//         std::cout << "2 - Manual test\n";
+//         std::cout << "Your choice: ";
+// 
+//         int status = read_line(option, 32);
+//         if (status == 0) break;
+//         if (status != 1)
+//         {
+//             std::cout << "Error: invalid test option.\n";
+//             continue;
+//         }
+// 
+//         if (std::strcmp(option, "0") == 0) break;
+//         else if (std::strcmp(option, "1") == 0) automatic_test();
+//         else if (std::strcmp(option, "2") == 0) manual_test();
+//         else std::cout << "Error: invalid test option.\n";
+//     }
 
-    while (true)
-    {
-        std::cout << "\nChoose a test option:\n";
-        std::cout << "0 - Exit\n";
-        std::cout << "1 - Automatic test\n";
-        std::cout << "2 - Manual test\n";
-        std::cout << "Your choice: ";
-
-        int status = read_line(option, 32);
-        if (status == 0) break;
-        if (status != 1)
-        {
-            std::cout << "Error: invalid test option.\n";
-            continue;
-        }
-
-        if (std::strcmp(option, "0") == 0) break;
-        else if (std::strcmp(option, "1") == 0) automatic_test();
-        else if (std::strcmp(option, "2") == 0) manual_test();
-        else std::cout << "Error: invalid test option.\n";
-    }
+    CIntN b,c;
+    CIntN a = b + c;
 
     return 0;
 }

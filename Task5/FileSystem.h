@@ -4,7 +4,7 @@
 /*
 Файловый контейнер. Задание 2.15.
 Требуется создать виртуальный диск — большой участок памяти — для хранения
-файлов из произвольных байтов. Поддерживаются операции:
+файлов из произвольных байтов. Необходимо реализовать операции:
 - создание и удаление файла;
 - копирование и переименование;
 - получение списка файлов и размера файла;
@@ -14,7 +14,7 @@
 Ссылки на предыдущий и следующий блок размещаются непосредственно
 в каждом блоке (здесь это номера блоков массива: prev и next).
 
-Дополнение к условию для изучения умных указателей:
+Также реализовано:
 1. Виртуальный диск выделяется динамически; единственный владелец его
    массива блоков — std::unique_ptr<Block[]> внутри DiskState.
 2. Добавляется операция open(name), возвращающая файловый дескриптор
@@ -35,7 +35,6 @@
 
 #include <iostream>
 #include <cstring>
-#include <climits>
 #include <memory>
 #include <cstdlib>
 
@@ -121,20 +120,41 @@ public:
     FileSystem(const FileSystem &b) = delete;
     FileSystem& operator=(const FileSystem &b) = delete;
 
-    bool create(const char *name);
-    bool remove(const char *name);
-    bool copy(const char *source, const char *destination);
-    bool rename_file(const char *old_name, const char *new_name);
-    FileHandle open(const char *name) const;
+    bool create(const char *name); //create file
+    bool remove(const char *name); // delete file
+    bool copy(const char *source, const char *destination); // create independent copy of a file
+    bool rename_file(const char *old_name, const char *new_name); // rename file
+    FileHandle open(const char *name) const; //recieve file descriptor
 
-    int write(const char *name, int offset, const char *data, int length);
-    int read(const char *name, int offset, char *data, int length) const;
+    int write(const char *name, int offset, const char *data, int length); // write bytes
+    int read(const char *name, int offset, char *data, int length) const; // read bytes
 
     int size(const char *name) const;
     int file_count() const;
     int free_blocks() const;
-    bool check_links(const char *name) const;
-    void list() const;
+    bool check_links(const char *name) const; //check TWA links
+    void list() const; //output list of files
+    
+    //Iterator things:
+    class Iterator
+    {
+    private:
+        const FileSystem *m_disk;
+        int m_index;    
+        
+        void skip_empty();
+        
+    public:
+        Iterator(const FileSystem *disk, int index);
+        
+        const char* operator*() const;
+        Iterator& operator++();
+        bool operator!=(const Iterator &b) const;
+        int size() const;
+    };
+    
+    Iterator begin() const;
+    Iterator end() const;
 };
 
 #endif

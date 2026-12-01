@@ -13,9 +13,39 @@ void check(bool correct, const char *message)
     else
         std::cout << "FAILED: " << message << std::endl;
 }
-
+void Iterator_show(){
+    FileSystem iter_disk(5);
+    check(!(iter_disk.begin() != iter_disk.end()), "empty iterator");
+    
+    iter_disk.create("a");
+    iter_disk.create("b");
+    iter_disk.create("c");
+    
+    iter_disk.remove("b");
+    iter_disk.write("c", 0, "abc", 3);
+    
+    const char *names[2] = {"a", "c"};
+    int sizes[2] ={0,3};
+    int k = 0;
+    
+    std::cout << "\nIterator test:\n";
+    for(FileSystem::Iterator it = iter_disk.begin(); it != iter_disk.end(); ++it){
+        check(k<2 && std::strcmp(*it, names[k]) == 0 && it.size() == sizes[k], "iterator file");
+        std::cout<<"Iterator " << k << ": " << *it << " (" << it.size() << " bytes)\n";
+        k++;
+    }
+    
+    check(k==2, "iterator count");
+    
+    iter_disk.remove("a");
+    iter_disk.remove("c");
+    
+    check(!(iter_disk.begin() != iter_disk.end()), "iterator after removal");
+}
 int main()
 {
+    Iterator_show();
+    
     FileSystem disk(20);
     check(disk.file_count() == 0, "empty disk");
     check(disk.free_blocks() == 20, "all blocks are free");
@@ -80,7 +110,7 @@ int main()
     check(disk.write("new", -1, "!", 1) == -1, "negative write offset");
     check(disk.write("new", 0, nullptr, 1) == -1, "null write buffer");
     check(disk.write("absent", 0, "!", 1) == -1, "write nonexistent file");
-    check(disk.write("new", INT_MAX, "!?", 2) == -1, "offset overflow");
+    check(disk.write("new", 1000000000, "!?", 2) == -1, "offset overflow");
     check(disk.write("new", 300, nullptr, 0) == 0 && disk.size("new") == 204,
           "zero-byte write");
 

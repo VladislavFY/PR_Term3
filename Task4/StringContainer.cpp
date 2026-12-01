@@ -20,13 +20,13 @@ char* StringContainer::add(const char *str)
 {
     if (str == nullptr) return nullptr;
 
-    size_t length = std::strlen(str) + 1;
-    if (length > (size_t)INT_MAX) return nullptr;
+    int length = std::strlen(str) + 1;
+    if (length > 1000000000) return nullptr;
 
-    if (m_last == nullptr || m_last->size - m_last->used < (int)length)
+    if (m_last == nullptr || m_last->size - m_last->used < length)
     {
         int size = m_block_size;
-        if (length > (size_t)size) size = (int)length;
+        if (length > (size)) size = length;
 
         std::unique_ptr<Block> block(new Block(size));
         Block *place = block.get();
@@ -60,3 +60,41 @@ int StringContainer::count() const
 {
     return m_count;
 }
+
+//Iterator things:
+
+StringContainer::Iterator::Iterator(const Block *block){
+    m_block = block;
+    m_pos = 0;
+}
+
+const char* StringContainer::Iterator::operator*() const{
+    return m_block->data.get() + m_pos;
+}
+
+StringContainer::Iterator& StringContainer::Iterator::operator++(){
+    m_pos += std::strlen(m_block->data.get() + m_pos) + 1;
+    
+    if(m_pos >= m_block->used){
+        m_block = m_block->next.get();
+        m_pos = 0;
+    }
+    
+    return *this;
+}
+
+bool StringContainer::Iterator::operator!=(const Iterator &b) const{
+    return m_block != b.m_block || m_pos != b.m_pos;
+}
+
+StringContainer::Iterator StringContainer::begin() const{
+    return Iterator(m_first.get());
+}
+
+StringContainer::Iterator StringContainer::end() const{
+    return Iterator(nullptr);
+}
+
+
+
+

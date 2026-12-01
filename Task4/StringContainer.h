@@ -14,20 +14,13 @@
 - очистку всего контейнера;
 - добавление строки в контейнер (на выходе — указатель на место строки);
 - получение количества хранящихся строк.
-Интерфейс разрабатывается студентом. Тесты проверяют корректные и
-некорректные ситуации.
-
-Дополнение к реализации: применить std::unique_ptr для единоличного
-владения блоками и массивами символов. std::shared_ptr не требуется,
-поскольку всеми блоками владеет один контейнер.
 */
 
-#include <memory>
+#include <memory> 
 #include <cstring>
 #include <utility>
 #include <iostream>
 #include <cstdlib>
-#include <climits>
 
 class StringContainer
 {
@@ -48,6 +41,7 @@ private:
     int m_count;
 
 public:
+
     StringContainer(int block_size = 64);
     ~StringContainer();
 
@@ -57,6 +51,23 @@ public:
     char* add(const char *str);
     void clear();
     int count() const;
+    
+    class Iterator
+    {
+    private:
+        const Block *m_block;
+        int m_pos;
+    
+    public:
+        Iterator(const Block *block);
+        
+        const char* operator*() const;
+        Iterator& operator++();
+        bool operator!=(const Iterator &b) const;
+    };
+    
+    Iterator begin() const;
+    Iterator end() const;
 };
 
 #endif

@@ -1,6 +1,5 @@
-
 all: StringContainer.o test.o
-	g++ StringContainer.o test.o -o && rm *.o
+	g++ StringContainer.o test.o && rm *.o
 
 StringContainer.o: StringContainer.cpp StringContainer.h
 	g++ -c StringContainer.cpp

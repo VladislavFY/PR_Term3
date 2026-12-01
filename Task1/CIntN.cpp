@@ -2,6 +2,8 @@
 
 CIntN::CIntN()
 {
+    std::cout<<"Default constructor\n";
+    
     for (int i = 0; i < N; i++)
         m_digits[i] = 0;
 }
@@ -31,16 +33,21 @@ CIntN::CIntN(const char *str)
 
 CIntN::CIntN(const CIntN &b)
 {
+    std::cout<<"Copy constructor\n";
+    
     for (int i = 0; i < N; i++)
         m_digits[i] = b.m_digits[i];
 }
 
 CIntN::~CIntN()
 {
+    std::cout<<"Destructor\n";
 }
 
 CIntN CIntN::operator+(const CIntN &b) const
 {
+    std::cout<<"Operator + started\n";
+    
     CIntN result;
     int carry = 0;
     for (int i = 0; i < N; i++)
@@ -49,6 +56,9 @@ CIntN CIntN::operator+(const CIntN &b) const
         result.m_digits[i] = sum % 10;
         carry = sum / 10;
     }
+    
+    std::cout<<"Operator + finished\n";
+    
     return result;
 }
 

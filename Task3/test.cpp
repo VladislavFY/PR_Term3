@@ -372,8 +372,6 @@ void automatic_test()
     }
     std::cout << "Smart pointer tests PASSED.\n";
 
-    // Reproducible random tests.
-    std::srand(1);
     int passed = 0;
 
     for (int test = 1; test <= tests; test++)
