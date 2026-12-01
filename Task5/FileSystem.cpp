@@ -1,30 +1,28 @@
 #include "FileSystem.h"
 
 FileSystem::DiskState::DiskState(int count)
-    : blocks(nullptr), block_count(count)
+    : blocks(count)
 {
-    if (block_count < 0) block_count = 0;
-    blocks.reset(new Block[block_count]);
-
-    for (int i = 0; i < block_count; i++)
-    {
-        blocks[i].used = false;
-        blocks[i].prev = -1;
-        blocks[i].next = -1;
-    }
+   for( int i=0; i<blocks.size(); i++){
+       blocks[i].used = false;
+       blocks[i].prev = -1;
+       blocks[i].next = -1;
+}
 }
 
 int FileSystem::DiskState::free_blocks() const
 {
-    int count = 0;
-    for (int i = 0; i < block_count; i++)
-        if (!blocks[i].used) count++;
+    int count=0;
+    
+    for(int i = 0; i<blocks.size(); i++){
+        if(!blocks[i].used) count++;
+    }
     return count;
 }
 
 int FileSystem::DiskState::free_block()
 {
-    for (int i = 0; i < block_count; i++)
+    for (int i = 0; i < blocks.size(); i++)
     {
         if (!blocks[i].used)
         {
@@ -159,7 +157,7 @@ bool FileSystem::DiskState::check_links(const FileData &file) const
 
     while (block != -1)
     {
-        if (block < 0 || block >= block_count || !blocks[block].used ||
+        if (block < 0 || block >= blocks.size() || !blocks[block].used ||
             blocks[block].prev != prev || count >= expected)
             return false;
 
@@ -176,7 +174,7 @@ bool FileSystem::DiskState::check_links(const FileData &file) const
 
     while (block != -1)
     {
-        if (block < 0 || block >= block_count || !blocks[block].used ||
+        if (block < 0 || block >= blocks.size() || !blocks[block].used ||
             blocks[block].next != next || count >= expected)
             return false;
 

@@ -13,6 +13,7 @@ void check(bool correct, const char *message)
     else
         std::cout << "FAILED: " << message << std::endl;
 }
+
 void Iterator_show(){
     FileSystem iter_disk(5);
     check(!(iter_disk.begin() != iter_disk.end()), "empty iterator");
@@ -42,9 +43,36 @@ void Iterator_show(){
     
     check(!(iter_disk.begin() != iter_disk.end()), "iterator after removal");
 }
+
+void Template_show(){
+    Container<int> a(3);
+    Container<double> b(3);
+    
+    for(int i=0; i < a.size(); i++){
+        a[i]=i;
+        b[i]=i +0.5;
+    }
+    
+    std::cout<<"\nTemplate test:\n";
+    
+    for(int i=0; i<a.size(); i++){
+        std::cout<<a[i]<<" ";
+    }
+    
+    std::cout<<"\n";
+    
+    for(int i=0; i<b.size(); i++){
+        std::cout<<b[i]<<" ";
+    }
+    
+    std::cout<<"\n";
+}
+
+
 int main()
 {
     Iterator_show();
+    Template_show();
     
     FileSystem disk(20);
     check(disk.file_count() == 0, "empty disk");

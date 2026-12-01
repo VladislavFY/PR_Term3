@@ -15,8 +15,7 @@
 в каждом блоке (здесь это номера блоков массива: prev и next).
 
 Также реализовано:
-1. Виртуальный диск выделяется динамически; единственный владелец его
-   массива блоков — std::unique_ptr<Block[]> внутри DiskState.
+1. Виртуальный диск выделяется динамически; Массив блоков хранится в шаблонном                                классе Container<Block>, использующем std::unique_ptr.
 2. Добавляется операция open(name), возвращающая файловый дескриптор
    FileHandle. Несколько дескрипторов и запись в каталоге могут совместно
    владеть одним FileData с помощью std::shared_ptr.
@@ -42,6 +41,32 @@
 #define MAX_FILES 100
 #define NAME_SIZE 31
 
+template <class T>
+class Container
+{
+private:
+    std::unique_ptr<T[]> data;
+    int m_size;
+
+public:
+    Container(int n) : m_size(n < 0 ? 0 : n){
+        data.reset(new T[m_size]);
+    }
+    
+    T& operator[](int i){
+        return data[i];
+    }
+    
+    const T& operator[](int i) const{
+        return data[i];
+    }
+    
+    int size() const{
+        return m_size;
+    }
+};
+
+
 class FileSystem
 {
 private:
@@ -57,8 +82,7 @@ private:
 
     struct DiskState
     {
-        std::unique_ptr<Block[]> blocks;
-        int block_count;
+        Container<Block> blocks;
 
         DiskState(int count);
         int free_blocks() const;
