@@ -762,6 +762,21 @@ Circle Megiddo::solve(const std::vector<Point> &points)
     shifted.reserve(points.size());
     for (const Point &p : points)
         shifted.push_back(sub(p, origin));
+    
+    Real scale = 0.0L;
+    
+    for(const Point &p : shifted){
+        scale = std::max(scale,std::max(fabsl(p.x),fabsl(p.y)));
+    }    
+    
+    if(scale==0.0L) return {origin, 0.0L};
+    
+    if(scale > 1.0L) scale = 1.0L;
+    
+    for( Point &p : shifted){
+        p.x /= scale;
+        p.y /= scale;
+    }
     std::vector<Point> active = shifted;
     Circle result;
     bool solved = false;
@@ -792,7 +807,8 @@ Circle Megiddo::solve(const std::vector<Point> &points)
         m_stats.points_left = static_cast<int>(active.size());
     }
 
-    result.center = add(result.center, origin);
+    result.center = add(mul(result.center, scale), origin);
+    result.radius2 *= scale*scale;
     return result;
 }
 
