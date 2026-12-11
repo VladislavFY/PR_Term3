@@ -22,6 +22,7 @@ public:
     CIntN(int n = 1);
     CIntN(int n, const char *str);
     CIntN(const CIntN &b); // copy constructor
+    
     // Move constructor works as O(1) instead of copy constructor O(N).
     CIntN(CIntN &&b); // move constructor
     ~CIntN();

@@ -8,10 +8,13 @@ void check(bool correct, const char *message)
 {
     total++;
 
-    if (correct)
+    if (correct){
         passed++;
-    else
-        std::cout << "FAILED: " << message << std::endl;
+        std::cout<< "Test " << total << ": " << message << " - PASSED\n";
+    }
+    else{
+        std::cout<< "Test " << total << ": " << message << " - FAILED\n";
+    }
 }
 
 void Iterator_show(){
@@ -65,7 +68,7 @@ void Template_show(){
         std::cout<<b[i]<<" ";
     }
     
-    std::cout<<"\n";
+    std::cout<<"\n\n";
 }
 
 
@@ -73,7 +76,7 @@ int main()
 {
     Iterator_show();
     Template_show();
-    
+
     FileSystem disk(20);
     check(disk.file_count() == 0, "empty disk");
     check(disk.free_blocks() == 20, "all blocks are free");
@@ -261,6 +264,11 @@ int main()
             expected_size = offset + length;
 
         int received = random_disk.read("test", 0, actual, 512);
+    
+        //added printing demostartion of tests
+        std::cout << "Random test" << t+1 << ": offset = " << offset << ", length = "<< length << ", written = " << result << ", expected size = " << expected_size << ", recieved size = " << received << "\n\n";
+        
+        
         check(result == length && received == expected_size &&
               std::memcmp(actual, expected, expected_size) == 0 &&
               random_disk.check_links("test"), "random write/read/links");

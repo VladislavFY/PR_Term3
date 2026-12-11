@@ -2,6 +2,9 @@
 
 CIntN::CIntN(int n)
 {
+    std::cout<<"Default constructor\n";
+    
+    
     if (n < 1) n = 1;
 
     m_n = n;
@@ -56,6 +59,8 @@ CIntN::CIntN(int n, const char *str)
 
 CIntN::CIntN(const CIntN &b)
 {
+    std::cout<<"Copy constructor\n";
+    
     m_n = b.m_n;
     m_negative = b.m_negative;
     m_digits = new unsigned char[m_n];
@@ -65,6 +70,7 @@ CIntN::CIntN(const CIntN &b)
 
 CIntN::CIntN(CIntN &&b)
 {
+    std::cout<<"Move constructor\n";
     m_n = b.m_n;
     m_digits = b.m_digits;
     m_negative = b.m_negative;
@@ -76,6 +82,7 @@ CIntN::CIntN(CIntN &&b)
 
 CIntN::~CIntN()
 {
+    std::cout<<"Destructor\n";
     delete []m_digits;
 }
 
@@ -144,6 +151,8 @@ int CIntN::compare_abs(const CIntN &b) const
 
 CIntN CIntN::operator+(const CIntN &b) const
 {
+    std::cout<<"Operator + started\n";
+    
     int max_n = m_n;
     if (b.m_n > max_n) max_n = b.m_n;
 
@@ -169,7 +178,9 @@ CIntN CIntN::operator+(const CIntN &b) const
         result.m_negative = m_negative;
 
         if (result.is_zero()) result.m_negative = false;
-
+        
+        std::cout<<"Operator + finished\n";
+        
         return result;
     }
 
@@ -223,15 +234,20 @@ CIntN CIntN::operator+(const CIntN &b) const
 
 CIntN CIntN::operator-(const CIntN &b) const
 {
+    std::cout<<"Operator - started\n";
     CIntN opposite(b);
 
     if (!opposite.is_zero()) opposite.m_negative = !opposite.m_negative;
-
+    
+    std::cout<<"Operator - finished\n";
+    
     return *this + opposite;
 }
 
 CIntN CIntN::operator*(const CIntN &b) const
 {
+    std::cout<<"Operator * started\n";
+    
     CIntN result(m_n + b.m_n);
     long long carry = 0;
 
@@ -256,6 +272,9 @@ CIntN CIntN::operator*(const CIntN &b) const
 
     result.m_negative = (m_negative != b.m_negative);
     if (result.is_zero()) result.m_negative = false;
+    
+    std::cout<<"Operator * finished\n";
+    
     return result;
 }
 

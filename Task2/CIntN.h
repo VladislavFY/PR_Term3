@@ -21,6 +21,7 @@ public:
     CIntN(int n = 1);
     CIntN(int n, const char *str);
     CIntN(const CIntN &b); // copy constructor
+    
     //move constructor works as O(1) instead of copy constructor O(N)
     CIntN(CIntN &&b); //move constructor
     ~CIntN();
@@ -28,7 +29,11 @@ public:
 	//Assignments:
     CIntN& operator=(const CIntN &b); //copy assignemnt O(N)
     CIntN& operator=(CIntN &&b); //move assignment O(1)
-	
+	a + (b + c);
+    b + c = a;
+    
+    
+    //Write operator+ with right apperand being a link to rvalue.
 	//Operators:
     CIntN operator+(const CIntN &b) const;
     CIntN operator-(const CIntN &b) const;

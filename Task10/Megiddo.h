@@ -16,14 +16,8 @@
 
 // Number of points at which the solver switches to direct enumeration.
 // Can also be changed at compile time: -DBRUTE_FORCE_LIMIT=20
-#ifndef BRUTE_FORCE_LIMIT
 #define BRUTE_FORCE_LIMIT 64
-#endif
-
-#if BRUTE_FORCE_LIMIT < 3
-#error BRUTE_FORCE_LIMIT must be at least 3
-#endif
-
+#define EPS 10e-9
 struct Point
 {
     long double x;

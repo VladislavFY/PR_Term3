@@ -8,19 +8,22 @@ void check(bool correct, const char *message)
 {
     total++;
 
-    if (correct)
+    if (correct){
         passed++;
-    else
-        std::cout << "FAILED: " << message << std::endl;
+        std::cout<< "Test " << total << ": " << message << " - PASSED\n";
+    }
+    else{
+        std::cout<< "Test " << total << ": " << message << " - FAILED\n";
+    }
 }
 void Iterator_show(){
-    std::cout<< "Showing that Iterator works:\n";
+    std::cout<< "\n\nShowing that Iterator works:\n";
     StringContainer a(12);
     
     a.add("Hello");
     a.add("World");
     a.add("Mathematics");
-    a.add("Programming");
+    a.add("Programming\n\n");
     
     for(StringContainer::Iterator it = a.begin(); it != a.end(); ++it){
         std::cout << *it << std::endl;
@@ -59,7 +62,7 @@ int main()
 
     std::cout << "Enter number of random tests: ";
     int n;
-    if (!(std::cin >> n) || n < 0 || n > 1000000)
+    if (!(std::cin >> n) || n < 0 || n > 2000000000)
     {
         std::cout << "Incorrect number of tests" << std::endl;
         return 1;
@@ -84,6 +87,10 @@ int main()
 
     for (int i = 0; i < n; i++)
     {
+        std::cout << "Expected: " << values[i] << "\n";
+        
+        std::cout << "Recieved: " << (addresses[i] ? addresses[i] : "nullptr") << "\n";
+        
         check(addresses[i] != nullptr && std::strcmp(addresses[i], values[i]) == 0,
               "random string or pointer changed");
     }

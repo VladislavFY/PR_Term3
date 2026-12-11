@@ -457,81 +457,6 @@ namespace
         Real v;
     };
 
-    // Intersect the bounding rectangle with a half-plane.
-    // The MEC center always lies inside the bounding rectangle of the points.
-    // Therefore dominance need only be checked on this bounded polygon.
-    std::vector<Point> clipPolygon(const std::vector<Point> &polygon,
-                                   const Point &axis, Real value, int side)
-    {
-        std::vector<Point> clipped;
-        if (polygon.empty()) return clipped;
-        const Real margin = 1e-16L * (1.0L + fabsl(value));
-        for (std::size_t i = 0; i < polygon.size(); i++)
-        {
-            Point a = polygon[i];
-            Point b = polygon[(i + 1) % polygon.size()];
-            Real da = side * (dot(a, axis) - value) + margin;
-            Real db = side * (dot(b, axis) - value) + margin;
-            bool ia = da >= 0.0L;
-            bool ib = db >= 0.0L;
-
-            if (ia && ib)
-                clipped.push_back(b);
-            else if (ia && !ib)
-            {
-                Real t = da / (da - db);
-                clipped.push_back(add(a, mul(sub(b, a), t)));
-            }
-            else if (!ia && ib)
-            {
-                Real t = da / (da - db);
-                clipped.push_back(add(a, mul(sub(b, a), t)));
-                clipped.push_back(b);
-            }
-        }
-        return clipped;
-    }
-
-    std::vector<Point> boundingBox(const std::vector<Point> &points)
-    {
-        Real minx = points[0].x, maxx = points[0].x;
-        Real miny = points[0].y, maxy = points[0].y;
-        for (const Point &p : points)
-        {
-            minx = std::min(minx, p.x);
-            maxx = std::max(maxx, p.x);
-            miny = std::min(miny, p.y);
-            maxy = std::max(maxy, p.y);
-        }
-        // Slight expansion protects against tiny roundoff at the boundary.
-        Real margin = 1e-15L *
-                    (1.0L + std::max({fabsl(minx), fabsl(maxx),
-                                      fabsl(miny), fabsl(maxy)}));
-        minx -= margin; maxx += margin;
-        miny -= margin; maxy += margin;
-        return {{minx,miny},{maxx,miny},{maxx,maxy},{minx,maxy}};
-    }
-
-    // Since the squared-distance difference is affine in the center,
-    // checking every polygon vertex proves dominance on the whole polygon.
-    int dominatedPoint(const Point &p, const Point &q,
-                       const std::vector<Point> &polygon)
-    {
-        if (polygon.empty()) return -1;
-        bool p_further = true;
-        bool q_further = true;
-        for (const Point &c : polygon)
-        {
-            Real delta = distance2(c, p) - distance2(c, q);
-            Real error = TOL * (1.0L + distance2(c, p) + distance2(c, q));
-            if (delta <= error) p_further = false;
-            if (delta >= -error) q_further = false;
-        }
-        if (p_further) return 1; // q can be removed
-        if (q_further) return 0; // p can be removed
-        return -1;
-    }
-
     // One deterministic Megiddo prune step. Returns true if it found
     // the optimal center directly on a separating line.
     bool prune(std::vector<Point> &points, Circle &result)
@@ -607,7 +532,7 @@ namespace
             Real nv = dot(delta, V);
             if (nv == 0.0L)
                 throw std::runtime_error("Invalid bisector direction");
-            b.slope = -nu / nv;
+            b.slope = fabsl(b.angle - angle)<=EPS / 0.0L : -nu/nv;
             b.intercept = (dot(points[b.j], points[b.j]) -
                            dot(points[b.i], points[b.i])) / (2.0L * nv);
             if (b.angle < angle) lows.push_back(index);
@@ -670,31 +595,54 @@ namespace
                 x_cross.push_back(p.u);
 
         std::vector<Point> feasible = boundingBox(points);
-        feasible = clipPolygon(feasible, V, height, horizontal.side);
-
-        if (!x_cross.empty())
-        {
-            Real x = median(x_cross);
+        int x_side = 0;
+        Real x = 0.0L;
+        
+        if(!x_cross.empty()){
+            x = median(x_cross);
+            
             LineResult vertical = certifiedLineSide(points, V, U, x);
-            if (vertical.side == 0)
-            {
+            
+            if(vertical.side == 0){
                 Real radius2 = 0.0L;
-                for (const Point &p : points)
-                    radius2 = std::max(radius2, distance2(vertical.center, p));
+                
+                for(const Point &p : points){
+                    radius2 = std::max(radius2, distance(vertical.center, p));
+                }
                 result = {vertical.center, radius2};
                 return true;
             }
-            feasible = clipPolygon(feasible, U, x, vertical.side);
+            
+            x_side = vertical.side;
         }
-
-        // Check every original point pair.  A point is removed only if
-        // it is never the farther one on the certified feasible region.
-        for (int i = 0; i + 1 < n; i += 2)
-        {
-            if (removed[i] || removed[i + 1]) continue;
-            int remove = dominatedPoint(points[i], points[i + 1], feasible);
-            if (remove == 0) removed[i] = 1;
-            if (remove == 1) removed[i + 1] = 1;
+        
+        for(const BisectorPair &p : pairlines){
+            if((p.v - height) * horizontal.side > 0.0L) continue;
+            
+            int index;
+            
+            if(p.parallel){
+                const Bisector &a = bisectors[p.first];
+                const Bisector &b = bisectors[p.second];
+                
+                index = (a.intercept - b.intercept) * horizontal.side <= 0.0L ? p.first : p.second;
+            }
+            else{
+                if(x_side == 0 || (p.u - x) * x_side > 0.0L) continue;
+                
+                index = horizontal.side * x_side > 0 ? p.first : p.second;
+            }
+            
+            const Bisector &b = bisectors[index];
+            
+            Real nv = dot(sub(points[b.j], points[b.i], V);
+            
+            if(nv * horizontal.side > 0.0L){
+                removed[b.j] = 1;
+            }
+            else{
+                removed[b.i] = 1;
+            }
         }
 
         std::vector<Point> reduced;

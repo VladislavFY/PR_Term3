@@ -64,7 +64,7 @@ CIntN::CIntN(const CIntN &b)
     for (int i = 0; i < m_n; i++) m_digits[i] = b.m_digits[i];
 }
 
-CIntN::CIntN(CIntN &&b) noexcept
+CIntN::CIntN(CIntN &&b)
 {
     m_n = b.m_n;
     m_digits = std::move(b.m_digits);
@@ -73,6 +73,8 @@ CIntN::CIntN(CIntN &&b) noexcept
     b.m_n = 0;
     b.m_negative = false;
 }
+
+CIntN::~CIntN() = default;
 
 CIntN& CIntN::operator=(const CIntN &b)
 {
@@ -88,7 +90,7 @@ CIntN& CIntN::operator=(const CIntN &b)
     return *this;
 }
 
-CIntN& CIntN::operator=(CIntN &&b) noexcept
+CIntN& CIntN::operator=(CIntN &&b)
 {
     if (this == &b) return *this;
 

@@ -25,6 +25,3 @@ public:
 };
 
 #endif
-
-CIntN x, z;
-CIntN y = x + z;
