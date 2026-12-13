@@ -232,6 +232,12 @@ CIntN CIntN::operator+(const CIntN &b) const
     return result;
 }
 
+CIntN CIntN::operator+(CIntN &&b) const
+{
+    b = *this + b;
+    return std::move(b);
+}
+
 CIntN CIntN::operator-(const CIntN &b) const
 {
     std::cout<<"Operator - started\n";
