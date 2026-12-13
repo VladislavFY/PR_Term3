@@ -234,7 +234,71 @@ CIntN CIntN::operator+(const CIntN &b) const
 
 CIntN CIntN::operator+(CIntN &&b) const
 {
-    b = *this + b;
+    if (this == &b || b.m_n < m_n || b.m_n == 0)
+        return *this + b;
+
+    if (m_negative == b.m_negative)
+    {
+        int carry = 0;
+
+        for (int i = 0; i < b.m_n; i++)
+        {
+            int first = 0;
+            if (i < m_n) first = m_digits[i];
+
+            int sum = first + b.m_digits[i] + carry;
+
+            b.m_digits[i] = sum % 10;
+            carry = sum / 10;
+        }
+
+        if (carry != 0)
+        {
+            unsigned char *new_digits = new unsigned char[b.m_n + 1];
+
+            for (int i = 0; i < b.m_n; i++)
+                new_digits[i] = b.m_digits[i];
+
+            new_digits[b.m_n] = carry;
+
+            delete []b.m_digits;
+            b.m_digits = new_digits;
+            b.m_n++;
+        }
+    }
+    else
+    {
+        int comparison = compare_abs(b);
+        int borrow = 0;
+
+        for (int i = 0; i < b.m_n; i++)
+        {
+            int first = 0;
+            if (i < m_n) first = m_digits[i];
+
+            int second = b.m_digits[i];
+
+            if (comparison < 0)
+                std::swap(first, second);
+
+            first -= borrow;
+
+            if (first < second)
+            {
+                first += 10;
+                borrow = 1;
+            }
+            else borrow = 0;
+
+            b.m_digits[i] = first - second;
+        }
+
+        if (comparison >= 0)
+            b.m_negative = m_negative;
+    }
+
+    if (b.is_zero()) b.m_negative = false;
+
     return std::move(b);
 }
 
