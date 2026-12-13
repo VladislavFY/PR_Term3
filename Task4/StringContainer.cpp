@@ -20,8 +20,10 @@ char* StringContainer::add(const char *str)
 {
     if (str == nullptr) return nullptr;
 
-    int length = std::strlen(str) + 1;
-    if (length > 1000000000) return nullptr;
+    std::size_t len = std::strlen(str);
+    if (len >= 1000000000) return nullptr;
+
+    int length = (int)(len + 1);
 
     if (m_last == nullptr || m_last->size - m_last->used < length)
     {
@@ -50,7 +52,12 @@ char* StringContainer::add(const char *str)
 void StringContainer::clear()
 {
     while (m_first != nullptr)
-        m_first = std::move(m_first->next);
+    {
+        std::unique_ptr<Block> next =
+            std::move(m_first->next);
+
+        m_first = std::move(next);
+    }
 
     m_last = nullptr;
     m_count = 0;
