@@ -397,7 +397,10 @@ void automatic_test()
         std::cout << "All tests passed. Class CIntN works correctly.\n";
     else
         std::cout << "There is an error in class CIntN.\n";
-}
+}int *example = new int(5);
+std::shared_ptr<int> a(p);
+std::shared_ptr<int> b(p);
+
 
 void manual_test()
 {
@@ -473,3 +476,14 @@ int main()
 
     return 0;
 }
+
+int *example = new int(5);
+std::shared_ptr<int> a(p);
+std::shared_ptr<int> b(p);
+
+CIntN x = std::make_shared<NUMBER>();
+CIntN y = std::make_shared<NUMBER>();
+x->next=y;
+y->next=x;
+
+
